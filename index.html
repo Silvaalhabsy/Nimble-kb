@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Nimble Table Reference</title>
+<style>
+:root{--bg:#eef1ec;--fg:#1c2a24;--mute:#56685f;--line:#c3cdc5;--card:#fbfcfa;--ore:#9c2f2a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131c18;--fg:#e4ebe5;--mute:#9db0a5;--line:#2f4038;--card:#1b2722;--ore:#ef8a7d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#131c18;--fg:#e4ebe5;--mute:#9db0a5;--line:#2f4038;--card:#1b2722;--ore:#ef8a7d;color-scheme:dark}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Georgia,serif}
+main{max-width:46rem;margin:auto;padding:1rem}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:.5rem 0;border-bottom:2px solid var(--ore)}
+h1{font-size:1.3rem;margin:0 0 .5rem}
+input{width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--fg)}
+button{font:inherit;font-size:.85rem;margin:.4rem .3rem 0 0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:4px;padding:.15rem .6rem}
+button[aria-pressed=true]{background:var(--ore);color:var(--bg)}
+article{padding:.6rem 0;border-bottom:1px solid var(--line)}
+h2{font-size:1rem;margin:0}small{color:var(--mute);font-weight:400;margin-left:.5rem}p{margin:.2rem 0 0}
+ textarea,select,form input{width:100%;box-sizing:border-box;font:inherit;margin-top:.4rem;background:var(--card);color:var(--fg);border:1px solid var(--line)} footer{font-size:.8rem;color:var(--mute);margin-top:2rem} p{white-space:pre-line} label{display:block;margin-top:.4rem} summary{cursor:pointer;margin:.5rem 0}</style></head><body><main>
+<header><h1>Nimble Table Reference</h1><input id="q" type="search" placeholder="Search: prone, mage, goblin…" aria-label="Search"><div id="f"></div></header>
+<p id="n"></p><div id="tools"></div><div id="e"></div><div id="r"></div>
+<footer><p id="v"></p>Nimble Table Reference is an independent product published under the Nimble 3rd Party Creator License and is not affiliated with Nimble Co. Nimble © 2025 Nimble Co.</footer></main>
+<script src="data.js"></script><script>
+const KEY='nimblekb',books={C:'Core',H:'Heroes',G:'GM Guide'};let rows=KB.rows,cat='All',edit=false,draft=null;
+try{draft=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(draft)rows=draft.rows;
+const E=(t,x)=>{const e=document.createElement(t);e.textContent=x||'';return e};
+const B=(x,fn)=>{const b=E('button',x);b.type='button';b.onclick=fn;return b};
+function save(){draft={base:draft?draft.base:KB.version,rows};try{localStorage.setItem(KEY,JSON.stringify(draft))}catch(x){alert('This browser cannot keep drafts. Download data.js before closing.')}tools_();draw()}
+function form(x){const fm=E('form'),mk=(v,ph,t='input')=>{const i=E(t);i.value=v;i.placeholder=ph;i.required=true;fm.append(i);return i};
+const c=mk(x?x.c:'Homebrew','Category'),nm=mk(x?x.n:'','Name'),p=mk(x?x.p:'HB','Page code: C11, H8, G34 or HB'),t=mk(x?x.t:'','Text','textarea');t.rows=6;
+const s=E('button','Save entry');fm.append(s,B('Cancel',()=>fm.remove()));
+fm.onsubmit=ev=>{ev.preventDefault();const o={c:c.value,n:nm.value,p:p.value,t:t.value};if(x)Object.assign(x,o);else rows.push(o);fm.remove();chips();save()};
+document.getElementById('e').replaceChildren(fm);fm.scrollIntoView({block:'center'})}
+function tools_(){const d=[B(edit?'Stop editing':'Edit',()=>{edit=!edit;tools_();draw()})];
+if(edit){d.push(B('Add entry',()=>form()),B('Download data.js',()=>{const a=E('a');a.href=URL.createObjectURL(new Blob(['window.KB='+JSON.stringify({version:String(Date.now()),rules:KB.rules,rows},null,1)+';\n']));a.download='data.js';a.click()}));
+if(draft)d.push(B('Discard my draft',function(){if(this.textContent[0]!='C'){this.textContent='Click again to discard';return}try{localStorage.removeItem(KEY)}catch(x){}location.reload()}))}
+document.getElementById('tools').replaceChildren(...d);
+v.textContent=KB.rules+(draft?'. Showing your unpublished draft'+(draft.base!=KB.version?' (the site has newer data; discard the draft to see it)':''):'')+'.'}
+function draw(){const w=q.value.toLowerCase().split(/\s+/).filter(Boolean),all=k=>s=>k.every(y=>s.toLowerCase().includes(y));
+const hit=rows.filter(x=>(cat=='All'||x.c==cat)&&all(w)(x.n+' '+x.t+' '+x.c));if(w.length)hit.sort((a,b)=>all(w)(b.n)-all(w)(a.n));
+r.replaceChildren(...hit.map(x=>{const a=E('article'),h=E('h2',x.n);h.append(E('small',books[x.p[0]]&&x.p!='HB'?books[x.p[0]]+' p. '+x.p.slice(1):'Homebrew'));a.append(h,E('p',x.t));
+if(edit)a.append(B('Change',()=>form(x)),B('Delete',function(){if(this.textContent=='Delete'){this.textContent='Click again to delete';return}rows.splice(rows.indexOf(x),1);save()}));return a}));
+n.textContent=hit.length?hit.length+' entries':'No match. Try a shorter word or choose All.'}
+function chips(){f.replaceChildren(...['All',...new Set(rows.map(x=>x.c))].map(k=>{const b=B(k,()=>{cat=k;chips();draw()});b.setAttribute('aria-pressed',k==cat);return b}))}
+q.oninput=draw;chips();tools_();draw();
+</script><script src="calc.js"></script></body></html>
